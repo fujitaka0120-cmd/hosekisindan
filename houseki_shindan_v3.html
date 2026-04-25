@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>あなたに導かれる石の診断 | 藤翠</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #B8965A;
+    --gold-light: #D4AF7A;
+    --gold-pale: #F5EDD6;
+    --dark: #1C1510;
+    --mid: #3D2B1F;
+    --text: #2A1F14;
+    --bg: #FDFAF5;
+    --line: rgba(184,150,90,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Serif JP', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(184,150,90,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(184,150,90,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header {
+    text-align: center;
+    padding: 60px 0 48px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards;
+  }
+
+  .header-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .header-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .header-ornament::before,
+  .header-ornament::after {
+    content: '';
+    flex: 1;
+    max-width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold));
+  }
+
+  .header-ornament::after {
+    background: linear-gradient(to left, transparent, var(--gold));
+  }
+
+  .gem-icon { font-size: 22px; }
+
+  .header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 300;
+    font-size: clamp(22px, 5vw, 28px);
+    line-height: 1.7;
+    letter-spacing: 0.1em;
+    color: var(--dark);
+    margin-bottom: 20px;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    line-height: 2;
+    color: #7A6550;
+    letter-spacing: 0.05em;
+  }
+
+  .progress-wrap {
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 10px;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  .question-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 40px 36px;
+    margin-bottom: 24px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    display: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+
+  .question-card.active { display: block; }
+  .question-card.visible { opacity: 1; transform: translateY(0); }
+
+  .question-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+
+  .question-text {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.9;
+    letter-spacing: 0.08em;
+    color: var(--dark);
+    margin-bottom: 32px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    background: transparent;
+    text-align: left;
+    font-family: 'Noto Serif JP', serif;
+    width: 100%;
+  }
+
+  .option:hover {
+    border-color: var(--gold);
+    background: rgba(184,150,90,0.04);
+  }
+
+  .option.selected {
+    border-color: var(--gold);
+    background: rgba(184,150,90,0.08);
+  }
+
+  .option-marker {
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--gold-light);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .option.selected .option-marker {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .option.selected .option-marker::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+  }
+
+  .option-text {
+    font-size: 14px;
+    line-height: 1.8;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.4s forwards;
+  }
+
+  .btn {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    padding: 14px 32px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+  }
+
+  .btn:hover { background: var(--gold); color: white; }
+  .btn-primary { background: var(--gold); color: white; }
+  .btn-primary:hover { background: var(--mid); border-color: var(--mid); }
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn:disabled:hover { background: transparent; color: var(--gold); }
+
+  #result-screen {
+    display: none;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+    padding-bottom: 80px;
+  }
+
+  #result-screen.visible { display: block; }
+
+  .result-header {
+    text-align: center;
+    padding: 60px 0 48px;
+  }
+
+  .result-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .result-gem-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 10vw, 60px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--dark);
+    line-height: 1.2;
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .result-gem-ja {
+    font-size: 16px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    margin-bottom: 36px;
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 300;
+  }
+
+  .result-gem-icon {
+    font-size: 48px;
+    margin-bottom: 32px;
+    display: block;
+  }
+
+  .result-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .result-divider::before,
+  .result-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .result-divider span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    color: var(--gold-light);
+  }
+
+  .result-card {
+    background: white;
+    border: 1px solid var(--line);
+    padding: 40px 36px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(to right, var(--gold), transparent);
+  }
+
+  .result-card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .result-card-text {
+    font-size: 14px;
+    line-height: 2.1;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+
+  .result-keyword {
+    display: inline-block;
+    border: 1px solid var(--gold-light);
+    padding: 4px 14px;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin: 4px;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .result-cta {
+    text-align: center;
+    padding: 48px 0;
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+  }
+
+  .result-cta p {
+    font-size: 13px;
+    line-height: 2.2;
+    color: #7A6550;
+    letter-spacing: 0.05em;
+    margin-bottom: 28px;
+  }
+
+  .btn-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #06C755;
+    color: white;
+    padding: 16px 40px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+
+  .btn-line:hover { background: #05A847; transform: translateY(-2px); }
+
+  .retry-btn {
+    margin-top: 20px;
+    display: block;
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    font-family: 'Noto Serif JP', serif;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #start-screen { padding-bottom: 80px; }
+
+  .intro-card {
+    background: white;
+    border: 1px solid var(--line);
+    padding: 36px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    line-height: 2.2;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    opacity: 0;
+    animation: fadeUp 1s ease 0.4s forwards;
+  }
+
+  .start-btn {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    margin: 40px auto 0;
+    padding: 18px;
+    background: var(--gold);
+    color: white;
+    border: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    text-decoration: none;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.6s forwards;
+  }
+
+  .start-btn:hover { background: var(--mid); transform: translateY(-2px); }
+
+  #quiz-screen { display: none; }
+  #quiz-screen.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- スタート画面 -->
+<div id="start-screen">
+  <div class="container">
+    <div class="header">
+      <div class="header-logo">Fujisui — Gem Diagnosis</div>
+      <div class="header-ornament"><span class="gem-icon">◇</span></div>
+      <h1>今のあなたを<br>導く石は、何か。</h1>
+      <p class="header-sub">
+        10の問いに答えることで、<br>
+        あなたの現在地に共鳴する石が明らかになります。
+      </p>
+    </div>
+
+    <div class="intro-card">
+      宝石にはそれぞれ固有の結晶構造があり、その構造が持つエネルギーは、人の人生のフェーズと深く共鳴します。<br><br>
+      「今の自分」に正直に答えてください。正解はありません。あなたの直感が、石を選びます。
+    </div>
+
+    <a href="https://lin.ee/YEQeAcv" class="start-btn">
+      💚 &nbsp;公式LINEに登録して診断を受け取る
+    </a>
+    <p style="text-align:center; font-size:12px; color:#999; letter-spacing:0.08em; margin-top:16px; opacity:0; animation: fadeUp 1s ease 0.8s forwards;">
+      登録後、診断ページのURLをお送りします
+    </p>
+  </div>
+</div>
+
+<!-- クイズ画面 -->
+<div id="quiz-screen">
+  <div class="container">
+    <div style="padding-top: 48px;">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="progress-text">Question 1 / 10</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <div class="nav">
+        <button class="btn" id="prev-btn" onclick="prevQuestion()" disabled>← Back</button>
+        <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 結果画面 -->
+<div id="result-screen">
+  <div class="container">
+    <div class="result-header">
+      <div class="result-label">Your Stone</div>
+      <span class="result-gem-icon" id="result-icon"></span>
+      <div class="result-gem-name" id="result-name-en"></div>
+      <div class="result-gem-ja" id="result-name-ja"></div>
+      <div class="result-divider"><span>◇</span></div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-card-title">Now — あなたの現在地</div>
+      <div class="result-card-text" id="result-phase"></div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-card-title">Stone Message — 石からのメッセージ</div>
+      <div class="result-card-text" id="result-message"></div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-card-title">Keywords</div>
+      <div id="result-keywords"></div>
+    </div>
+
+    <div class="result-cta">
+      <p>
+        あなたの石についての詳しい象徴と、<br>
+        今の人生フェーズへの活かし方を<br>
+        公式LINEでお届けしています。
+      </p>
+      <a href="https://lin.ee/YEQeAcv" class="btn-line">
+        <span>💚</span> 藤翠の公式LINEへ
+      </a>
+      <button class="retry-btn" onclick="retryQuiz()">もう一度診断する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "今、仕事や活動において、あなたはどの状態に近いですか？",
+    options: [
+      { text: "新しいことを始めようとしているが、まだ形になっていない", stones: [1, 2] },
+      { text: "やるべきことは見えているが、動きが重い", stones: [3, 5] },
+      { text: "着実に積み上げている手応えがある", stones: [0, 1] },
+      { text: "大きな転換期を迎えている", stones: [4, 6] }
+    ]
+  },
+  {
+    text: "人間関係で最近感じていることは？",
+    options: [
+      { text: "もっと深くつながりたい人がいる", stones: [2, 5] },
+      { text: "距離を置きたい関係がある", stones: [4, 6] },
+      { text: "新しい出会いに期待している", stones: [1, 2] },
+      { text: "今の関係に満足している", stones: [0, 3] }
+    ]
+  },
+  {
+    text: "今、自分の内側でいちばん動いているものは？",
+    options: [
+      { text: "情熱・やる気・衝動", stones: [3, 4] },
+      { text: "不安・焦り・迷い", stones: [5, 6] },
+      { text: "静けさ・落ち着き・受容", stones: [0, 5] },
+      { text: "好奇心・探求心・知りたい気持ち", stones: [2, 6] }
+    ]
+  },
+  {
+    text: "今のあなたに必要なものは何だと感じますか？",
+    options: [
+      { text: "勇気・一歩踏み出す力", stones: [3, 4] },
+      { text: "整理・手放し・リセット", stones: [5, 6] },
+      { text: "安定・土台・根を張ること", stones: [0, 1] },
+      { text: "直感・インスピレーション・ひらめき", stones: [2, 6] }
+    ]
+  },
+  {
+    text: "この1年を振り返って、どんな時期でしたか？",
+    options: [
+      { text: "種まきの時期。目に見えない準備をしていた", stones: [1, 2] },
+      { text: "嵐の時期。多くのことが変化した", stones: [4, 6] },
+      { text: "収穫の時期。努力が実り始めた", stones: [0, 3] },
+      { text: "模索の時期。答えを探し続けた", stones: [5, 6] }
+    ]
+  },
+  {
+    text: "自分の強みとして、最も近いものは？",
+    options: [
+      { text: "人を引きつける存在感・カリスマ性", stones: [3, 4] },
+      { text: "深く考え、本質を見抜く力", stones: [4, 5] },
+      { text: "コツコツ積み上げる誠実さ・継続力", stones: [0, 1] },
+      { text: "自由な発想・枠にとらわれない発想力", stones: [2, 6] }
+    ]
+  },
+  {
+    text: "今、手放したいと感じているものは？",
+    options: [
+      { text: "人の目・評価への意識", stones: [0, 4] },
+      { text: "過去の自分・古い価値観", stones: [5, 6] },
+      { text: "やりたくないこと・余分なもの", stones: [1, 4] },
+      { text: "特にない。今のままでいい", stones: [0, 3] }
+    ]
+  },
+  {
+    text: "これから先、どんな自分になりたいですか？",
+    options: [
+      { text: "ブレない軸を持ち、自分らしく輝く人", stones: [0, 3] },
+      { text: "人の人生に深く関わり、影響を与える人", stones: [2, 5] },
+      { text: "自由に・軽やかに・好きなことで生きる人", stones: [2, 6] },
+      { text: "静かに・深く・本物の豊かさを生きる人", stones: [0, 5] }
+    ]
+  },
+  {
+    text: "直感で選んでください。今の自分のイメージに近い色は？",
+    options: [
+      { text: "深い赤・情熱的な色", stones: [3, 4] },
+      { text: "透明・白・光の色", stones: [0, 5] },
+      { text: "深い緑・大地の色", stones: [1, 2] },
+      { text: "深い青・紫・神秘の色", stones: [4, 6] }
+    ]
+  },
+  {
+    text: "最後に。今のあなたにいちばん近い言葉は？",
+    options: [
+      { text: "「始まり」——新しい扉の前に立っている", stones: [1, 2] },
+      { text: "「深化」——もっと深く、本物へ向かっている", stones: [0, 5] },
+      { text: "「安定」——しっかりと根を張り、育てている", stones: [0, 3] },
+      { text: "「変容」——脱皮のような変化の最中にいる", stones: [4, 6] }
+    ]
+  }
+];
+
+const stones = [
+  {
+    // 0: ダイヤモンド（等軸晶系・地）
+    nameEn: "Diamond",
+    nameJa: "ダイヤモンド",
+    icon: "💎",
+    phase: "あなたは今、揺るぎない自分の核に還ろうとしている時期にいます。外の声に左右されず、自分というブレない軸が、静かに確立されてきています。",
+    message: "ダイヤモンドは、覚悟が決まった人のための石。多方面の可能性を絞り切り、そこから拡大していく力をもたらします。あなたはすでに、その準備ができています。",
+    keywords: ["ブレない軸", "覚悟", "揺るぎない強さ", "固める", "光"]
+  },
+  {
+    // 1: ジルコン（正方晶系・地）
+    nameEn: "Zircon",
+    nameJa: "ジルコン",
+    icon: "✨",
+    phase: "あなたは今、自分の中にまだ気づいていない力が眠っている時期にいます。光を当てれば、まだ見ぬ宝が現れてくる。そういうフェーズです。",
+    message: "ジルコンは、光を当てる石。自分の中に眠るものを照らし、気づかなかった場所へ連れて行きます。迷い続けるより、見切り発車した方が結果うまくいく。そういう人の石です。",
+    keywords: ["光を当てる", "一点突破", "決断", "可能性の発見", "地"]
+  },
+  {
+    // 2: エメラルド（六方晶系・風）
+    nameEn: "Emerald",
+    nameJa: "エメラルド",
+    icon: "💚",
+    phase: "あなたは今、循環と調和の中に生きている時期にいます。与えることと受け取ることが、あなたの中で静かに巡っています。その流れに逆らわず、ただ在ること。",
+    message: "エメラルドは、生を貫く石。貢献しようとしなくていい。自分の生を真摯に貫いた先に、いつか誰かの力になっている。そういう石です。気高さと一定の波動を出し続ける静けさが、あなたの本質と共鳴しています。",
+    keywords: ["貢献", "生を貫く", "調和", "循環", "気高さ"]
+  },
+  {
+    // 3: ルビー（三方晶系・火）
+    nameEn: "Ruby",
+    nameJa: "ルビー",
+    icon: "❤️",
+    phase: "あなたは今、消えない熱と生命力を内側に宿している時期にいます。困難な状況でも、根本的なところでは折れない自分がいる。その火が、前に出る力となっています。",
+    message: "ルビーは、勝ち取る石。意志で前に出て、今ここで欲しいものを手に入れる。純粋な火のエネルギーが、あなたを動かしています。根底には愛がある。だからこそ、前に出られる。",
+    keywords: ["情熱", "勝ち取る", "意志", "生命力", "火"]
+  },
+  {
+    // 4: タンザナイト（斜方晶系・火）
+    nameEn: "Tanzanite",
+    nameJa: "タンザナイト",
+    icon: "🌌",
+    phase: "あなたは今、変化の岐路に立っています。まだ変化が怖く、抵抗があるかもしれない。でも一度でも飛び出した経験があるなら、わかるはずです。変化しないことこそが、本当の恐怖だと。",
+    message: "タンザナイトは、導火線の石。この石が燃えることで、あなたの中の何かに火がつく。扉の向こうに、奇跡が待っています。自由と秩序を両立しながら、あなただけのやり方で進む時です。",
+    keywords: ["変化の導火線", "可能性", "扉を開く", "自由と秩序", "火"]
+  },
+  {
+    // 5: スフェーン（単斜晶系・水）
+    nameEn: "Sphene",
+    nameJa: "スフェーン",
+    icon: "🌙",
+    phase: "あなたは今、複雑さと繊細さを力として生きている時期にいます。矛盾する感情が共存していても、グレーのまま抱えていられる。その深さが、あなたの本質的な強みです。",
+    message: "スフェーンは、変幻自在の石。変な自分を諦める——諦めるとは、明らかに見ること。変であることを認め、それでも地に足をつけて生きる。その時、人は変幻自在になります。あなたの複雑さは、弱さではありません。",
+    keywords: ["変幻自在", "複雑さの力", "繊細さ", "揺れながら共存", "水"]
+  },
+  {
+    // 6: ターコイズ（三斜晶系・風）
+    nameEn: "Turquoise",
+    nameJa: "ターコイズ",
+    icon: "🌀",
+    phase: "あなたは今、既存の枠からはみ出し、新しい自分へと昇華している時期にいます。常識や普通という言葉に、昔から違和感がある。混乱の中にいるとき、むしろ本領を発揮する。そういう人の石です。",
+    message: "ターコイズは、昇華の石。乾いた風に乗って、遠くへ、近くへ、どこへでも。届いた先に、新しい自分がいます。風に乗ることを恐れない人のための石。計画より直感を信じて、ここまで来たあなたへ。",
+    keywords: ["昇華", "風に乗る", "枠を超える", "直感", "自由"]
+  }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(-1);
+let scores = new Array(7).fill(0);
+
+function startQuiz() {
+  document.getElementById('start-screen').style.display = 'none';
+  const quiz = document.getElementById('quiz-screen');
+  quiz.classList.add('active');
+  renderQuestions();
+  showQuestion(0);
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'question-card' + (qi === 0 ? ' active' : '');
+    card.id = `q-${qi}`;
+    card.innerHTML = `
+      <div class="question-num">Question ${String(qi+1).padStart(2,'0')} / 10</div>
+      <div class="question-text">${q.text}</div>
+      <div class="options">
+        ${q.options.map((opt, oi) => `
+          <button class="option" onclick="selectOption(${qi}, ${oi})" id="opt-${qi}-${oi}">
+            <div class="option-marker"></div>
+            <div class="option-text">${opt.text}</div>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function showQuestion(index) {
+  document.querySelectorAll('.question-card').forEach(c => {
+    c.classList.remove('active', 'visible');
+  });
+  const card = document.getElementById(`q-${index}`);
+  card.classList.add('active');
+  setTimeout(() => card.classList.add('visible'), 10);
+  updateProgress(index);
+  updateNav(index);
+  if (answers[index] !== -1) {
+    document.getElementById(`opt-${index}-${answers[index]}`).classList.add('selected');
+  }
+}
+
+function selectOption(qi, oi) {
+  document.querySelectorAll(`[id^="opt-${qi}-"]`).forEach(el => el.classList.remove('selected'));
+  document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+  answers[qi] = oi;
+  document.getElementById('next-btn').disabled = false;
+}
+
+function updateProgress(index) {
+  const pct = Math.round((index / questions.length) * 100);
+  document.getElementById('progress-text').textContent = `Question ${index+1} / 10`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+}
+
+function updateNav(index) {
+  document.getElementById('prev-btn').disabled = index === 0;
+  document.getElementById('next-btn').disabled = answers[index] === -1;
+  document.getElementById('next-btn').textContent = index === questions.length - 1 ? 'Result →' : 'Next →';
+}
+
+function prevQuestion() {
+  if (current > 0) { current--; showQuestion(current); }
+}
+
+function nextQuestion() {
+  if (answers[current] === -1) return;
+  if (current === questions.length - 1) { showResult(); return; }
+  current++;
+  showQuestion(current);
+  document.getElementById('next-btn').disabled = answers[current] === -1;
+}
+
+function showResult() {
+  scores = new Array(7).fill(0);
+  answers.forEach((answerIdx, qi) => {
+    if (answerIdx !== -1) {
+      questions[qi].options[answerIdx].stones.forEach(s => scores[s]++);
+    }
+  });
+  const topIdx = scores.indexOf(Math.max(...scores));
+  const stone = stones[topIdx];
+
+  document.getElementById('quiz-screen').classList.remove('active');
+  const resultScreen = document.getElementById('result-screen');
+  resultScreen.classList.add('visible');
+
+  document.getElementById('result-icon').textContent = stone.icon;
+  document.getElementById('result-name-en').textContent = stone.nameEn;
+  document.getElementById('result-name-ja').textContent = stone.nameJa;
+  document.getElementById('result-phase').textContent = stone.phase;
+  document.getElementById('result-message').textContent = stone.message;
+  document.getElementById('result-keywords').innerHTML = stone.keywords.map(k => `<span class="result-keyword">${k}</span>`).join('');
+
+  setTimeout(() => {
+    resultScreen.style.animation = 'fadeUp 0.8s ease forwards';
+  }, 10);
+}
+
+function retryQuiz() {
+  current = 0;
+  answers = new Array(questions.length).fill(-1);
+  scores = new Array(7).fill(0);
+  document.getElementById('result-screen').classList.remove('visible');
+  document.getElementById('result-screen').style.display = 'none';
+  const quiz = document.getElementById('quiz-screen');
+  quiz.classList.add('active');
+  renderQuestions();
+  showQuestion(0);
+}
+</script>
+</body>
+</html>
